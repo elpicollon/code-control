@@ -711,6 +711,29 @@ test('an engine older than 2.1.309 gets cells, a one-line field and the message 
   await ui.unmount()
 })
 
+test('a branch with no upstream, or one gone, shows its commits on no remote: the count, Publish with it, and Outgoing with their files', async ($, on) => {
+  const gone = ['# branch.oid abc', '# branch.head main', '# branch.upstream origin/main', ''].join('\0')
+  const states: Record<string, string> = { '/w/local': status({ upstream: false }), '/w/gone': gone }
+  const out = '\x1eh1\x1fh1s\x1fp\x1fAna\x1f1799990000\x1f\x1ffeat: one\n\nM\tsrc/a.ts\n\x1eh2\x1fh2s\x1fp\x1fAna\x1f1799980000\x1f\x1ffeat: two\n\nA\tsrc/b.ts\n'
+  world(on, {
+    repos: ['gone', 'local'],
+    status: cwd => states[cwd] ?? status(),
+    extra: line => (line === 'rev-list --count HEAD --not --remotes' ? '2\n' : line.endsWith('HEAD --not --remotes') ? out : undefined),
+  })
+  await open($)
+  const ui = await $.ui.mount({ plugin: 'code-control', surface: 'desktop', ...PANE })
+  for (const repo of ['/w/local', '/w/gone']) {
+    if ((await ui.find({ key: `select|${repo}` })) !== undefined) await ui.press({ key: `select|${repo}` })
+    expect(await rowShown(ui, repo)).toContain('[2 to push]')
+    expect((await ui.find({ key: `push|${repo}` }))?.props.label).toBe('Publish branch ↑2')
+    expect(shown(await ui.find({ key: `head|section|${repo}|outgoing` }))).toEqual(['[Collapsed]', '[Outgoing]', 'Outgoing', '[2 to push]'])
+  }
+  await ui.press({ key: 'section|/w/gone|outgoing' })
+  await ui.press({ key: 'out|/w/gone|h1' })
+  expect(await ui.find({ key: 'out:cfile|/w/gone|h1|src/a.ts' })).toBeDefined()
+  await ui.unmount()
+})
+
 test('pull and push show only with something to pull or push, and publish only without an upstream', async ($, on) => {
   const states: Record<string, string> = { '/w/ahead': status({ ahead: 2 }), '/w/behind': status({ behind: 3 }), '/w/even': status(), '/w/local': status({ upstream: false }) }
   const { calls } = world(on, { repos: ['ahead', 'behind', 'even', 'local'], status: cwd => states[cwd] ?? status() })
@@ -1005,7 +1028,7 @@ test('icons are Svg where the surface has it; the terminal draws none and shows 
   await open($)
   const desktop = await $.ui.mount({ plugin: 'code-control', surface: 'desktop', ...PANE })
   const alts = (await desktop.findAll({ type: 'Svg' })).map(svg => String(svg.props.alt))
-  expect([...new Set(alts)].sort()).toEqual(['1', '1 change', '1 to push', '2 to pull', 'Branch', 'Collapsed', 'Expanded', 'File', 'Graph', 'Incoming', 'Repository'])
+  expect([...new Set(alts)].sort()).toEqual(['1', '1 change', '1 to push', '2 to pull', 'Branch', 'Collapsed', 'Expanded', 'File', 'Graph', 'Incoming', 'Outgoing', 'Repository'])
   expect(await desktop.find({ type: 'Text', text: '▾' })).toBeUndefined()
   expect(await desktop.find({ type: 'Text', text: '▸' })).toBeUndefined()
   await desktop.unmount()
@@ -1046,7 +1069,7 @@ test('a repository with 13 files, 2 staged and 1 conflict draws on every surface
   }
 })
 
-const BAND = { component: 'AbovePrompt', props: { hasSurvey: false, isWorking: false, maxRows: 8, bodyColumns: 80, scroll: { offset: 0, bodyRows: 7 }, view: {} } } as const
+const BAND = { component: 'AbovePrompt', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 8, bodyColumns: 80, scroll: { offset: 0, bodyRows: 7 }, view: {} } } as const
 
 test('the pane asks for 120 columns whether /code-control or the row above the prompt opens it', async ($, on) => {
   const { widths } = world(on)

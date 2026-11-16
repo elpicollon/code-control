@@ -29,6 +29,7 @@ export const chevron = (isOpen: boolean): string =>
 // The sections' icons: what comes in to pull, the stash, the commit graph; and the ✓ before the
 // repositories in sync.
 export const incomingIcon = svg(`<g stroke="${C.blue}" stroke-width="1.5"><path d="M8 2v7.5M4.8 6.5 8 9.7l3.2-3.2M2.5 11v2.5h11V11"/></g>`)
+export const outgoingIcon = svg(`<g stroke="${C.green}" stroke-width="1.5"><path d="M8 9.7V2.2M4.8 5.4 8 2.2l3.2 3.2M2.5 11v2.5h11V11"/></g>`)
 export const stashIcon = svg(`<g stroke="${C.amber}" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="3.5" rx="1"/><path d="M3 6v7.5h10V6M6.5 9h3"/></g>`)
 export const graphIcon = svg(
   `<g stroke="${C.green}" stroke-width="1.4"><circle cx="5" cy="3.5" r="1.8"/><circle cx="5" cy="12.5" r="1.8"/><circle cx="11" cy="8" r="1.8"/><path d="M5 5.3v5.4M6.6 4.6 9.4 7"/></g>`,

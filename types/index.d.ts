@@ -2,7 +2,9 @@ export type FileStatus = 'M' | 'A' | 'D' | 'R' | 'C' | 'U' | '!'
 export type FileGroup = 'staged' | 'changes' | 'conflicts'
 export type FileChange = { path: string; from: string | null; status: FileStatus; group: FileGroup }
 export type Operation = 'merge' | 'rebase' | 'cherry-pick'
-export type BranchState = { head: string | null; oid: string | null; upstream: string | null; ahead: number; behind: number }
+// `ahead`: the commits the remote does not have yet, past the upstream or, with none or one deleted on the
+// remote (`isGone`), on no remote branch at all. `isGone` is absent in a snapshot an earlier version stored.
+export type BranchState = { head: string | null; oid: string | null; upstream: string | null; isGone?: boolean; ahead: number; behind: number }
 export type Commit = { hash: string; short: string; parents: string[]; author: string; time: number; refs: string[]; subject: string }
 export type CommitFile = { status: string; path: string }
 export type IncomingCommit = Commit & { files: CommitFile[] }
@@ -15,6 +17,8 @@ export type RepoSnapshot = {
   files: FileChange[]
   operation: Operation | null
   incoming: IncomingCommit[]
+  // the commits counted in `ahead`, newest first, at most a page; absent in a snapshot an earlier version stored
+  outgoing?: IncomingCommit[]
   stashes: Stash[]
   branches: BranchRef[]
   remotes: string[]

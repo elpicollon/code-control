@@ -24,6 +24,7 @@ test('reads branch, groups, renames, conflicts and paths with spaces and accents
     head: 'feature/x',
     oid: '1111111111111111111111111111111111111111',
     upstream: 'origin/feature/x',
+    isGone: false,
     ahead: 2,
     behind: 3,
   })
@@ -41,7 +42,12 @@ test('reads branch, groups, renames, conflicts and paths with spaces and accents
 
 test('first commit, detached head and no upstream', () => {
   const { branch } = parseStatus(['# branch.oid (initial)', '# branch.head (detached)', ''].join('\0'))
-  expect(branch).toEqual({ head: null, oid: null, upstream: null, ahead: 0, behind: 0 })
+  expect(branch).toEqual({ head: null, oid: null, upstream: null, isGone: false, ahead: 0, behind: 0 })
+})
+
+test('an upstream whose remote branch was deleted reads as gone, with no counts', () => {
+  const { branch } = parseStatus(['# branch.oid abc', '# branch.head old', '# branch.upstream origin/old', ''].join('\0'))
+  expect(branch).toEqual({ head: 'old', oid: 'abc', upstream: 'origin/old', isGone: true, ahead: 0, behind: 0 })
 })
 
 test('reads the operation in progress from the git directory', async () => {

@@ -118,9 +118,10 @@ Durante um merge, rebase ou cherry-pick, um aviso mostra a operação e conta os
 
 Um conflito deixado por `stash apply` não tem operação por trás; manter a minha, manter a deles e resolver com o Claude continuam funcionando.
 
-### Para puxar, Gráfico e Stash
+### Para puxar, Para enviar, Gráfico e Stash
 
 - **Para puxar** lista os commits que você puxaria, com os arquivos de cada um.
+- **Para enviar** lista os commits que o remoto ainda não tem, com os arquivos, para o que você (ou o Claude) commitou continuar à vista até ser enviado. Numa branch sem upstream, ou com o upstream apagado no remoto, são os commits que não estão em nenhuma branch remota, e o **Publicar branch** mostra quantos.
 - **Gráfico** desenha a sua branch e o upstream, 20 commits de início e mais quando você pedir.
 - Clique no **hash** de um commit para abri-lo no site do seu remote; clique no **título** para ver os arquivos dele no painel.
 - **Stash** lista os seus stashes: aplicar, aplicar e remover, ver o diff ou excluir (pede confirmação).

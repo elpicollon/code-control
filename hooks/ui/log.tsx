@@ -7,11 +7,11 @@ import { basename, dirname } from '../paths'
 import { DiffBlock } from './diff'
 import { ROW, STEP, rowSvg, rowText } from './graph'
 import { across, type Actions, type Kit, type PaneModel } from './kit'
-import { GRAY, graphIcon, incomingIcon } from './icons'
+import { GRAY, graphIcon, incomingIcon, outgoingIcon } from './icons'
 import { FitNote, Icon, Pill, ROW_HOVER, SectionHead, TextAct } from './marks'
 
 // One line a file: the status, the name to press for its diff, the folder dim and cut at its start.
-const FileList = (kit: Kit, model: PaneModel, actions: Actions, scope: 'in' | 'hist', repo: string, hash: string, files: readonly CommitFile[]) => {
+const FileList = (kit: Kit, model: PaneModel, actions: Actions, scope: 'in' | 'out' | 'hist', repo: string, hash: string, files: readonly CommitFile[]) => {
   const { Box, Text, Button } = kit
   return (
     <Box flexDirection="column" marginLeft={across(kit, 2)}>
@@ -73,34 +73,38 @@ const Subject = (kit: Kit, key: string, subject: string, onPress: () => void) =>
 const INCOMING_SHOWN = 10
 const HISTORY_SHOWN = 20
 
-// Collapsed to its title until opened, with the count to pull. A row is one line: the short hash
-// (pressed for the files), the subject cut at its end and the short date; no author.
-export const IncomingView = (kit: Kit, model: PaneModel, actions: Actions, s: RepoSnapshot) => {
-  if (s.branch.behind === 0) return null
+// The commits to pull (`in`) or to send (`out`): collapsed to its title until opened, with how many. A
+// row is one line: the short hash, the subject (pressed for the files) cut at its end and the short date;
+// no author. The first ten show, the rest behind their own button.
+const CommitsView = (kit: Kit, model: PaneModel, actions: Actions, s: RepoSnapshot, side: 'in' | 'out') => {
+  const total = side === 'in' ? s.branch.behind : s.branch.ahead
+  if (total === 0) return null
   const { Box, Text } = kit
   const { t } = model
   const repo = s.repo.path
-  const sectionKey = `section|${repo}|incoming`
+  const commits = side === 'in' ? s.incoming : (s.outgoing ?? [])
+  const title = t(side === 'in' ? 'incomingSection' : 'outgoingSection')
+  const sectionKey = `section|${repo}|${side === 'in' ? 'incoming' : 'outgoing'}`
   const isOpen = model.ui.open[sectionKey] === true
-  const moreKey = `inmore|${repo}`
+  const moreKey = `${side}more|${repo}`
   const expanded = model.ui.open[moreKey] === true
-  const loaded = s.incoming.length
-  const shown = expanded && model.listCap === undefined ? s.incoming : s.incoming.slice(0, Math.min(INCOMING_SHOWN, model.listCap ?? INCOMING_SHOWN))
+  const loaded = commits.length
+  const shown = expanded && model.listCap === undefined ? commits : commits.slice(0, Math.min(INCOMING_SHOWN, model.listCap ?? INCOMING_SHOWN))
   return (
-    <Box key={`inblock|${repo}`} flexDirection="column">
-      {SectionHead(kit, t, sectionKey, t('incomingSection'), isOpen, () => void actions.toggle(sectionKey, isOpen), {
-        icon: Icon(kit, incomingIcon, t('incomingSection'), 16),
-        end: Pill(kit, String(s.branch.behind), GRAY, t('stateBehind', { n: s.branch.behind })),
+    <Box key={`${side}block|${repo}`} flexDirection="column">
+      {SectionHead(kit, t, sectionKey, title, isOpen, () => void actions.toggle(sectionKey, isOpen), {
+        icon: Icon(kit, side === 'in' ? incomingIcon : outgoingIcon, title, 16),
+        end: Pill(kit, String(total), GRAY, t(side === 'in' ? 'stateBehind' : 'stateAhead', { n: total })),
         columns: model.columns,
       })}
       {isOpen ? (
         <Box flexDirection="column" paddingLeft={across(kit, 2)}>
           {shown.map(c => {
-            const key = `in|${repo}|${c.hash}`
+            const key = `${side}|${repo}|${c.hash}`
             const filesOpen = model.ui.open[key] === true
             return (
-              <Box key={`inrow|${key}`} flexDirection="column">
-                <Box key={`inline|${key}`} flexDirection="row" alignItems="center" gap={across(kit, 1)} hover={{ backgroundColor: ROW_HOVER }}>
+              <Box key={`${side}row|${key}`} flexDirection="column">
+                <Box key={`${side}line|${key}`} flexDirection="row" alignItems="center" gap={across(kit, 1)} hover={{ backgroundColor: ROW_HOVER }}>
                   {CommitLink(kit, s, c.hash, c.short)}
                   {Subject(kit, key, c.subject, () => void actions.toggle(key, filesOpen))}
                   <Box flexGrow={1} />
@@ -108,7 +112,7 @@ export const IncomingView = (kit: Kit, model: PaneModel, actions: Actions, s: Re
                     <Text dimColor>{ago(t, c.time, model.now)}</Text>
                   </Box>
                 </Box>
-                {filesOpen ? FileList(kit, model, actions, 'in', repo, c.hash, c.files) : null}
+                {filesOpen ? FileList(kit, model, actions, side, repo, c.hash, c.files) : null}
               </Box>
             )
           })}
@@ -117,7 +121,7 @@ export const IncomingView = (kit: Kit, model: PaneModel, actions: Actions, s: Re
             : loaded > INCOMING_SHOWN
               ? TextAct(kit, moreKey, t('moreCommits', { n: loaded - INCOMING_SHOWN }), () => void actions.toggle(moreKey, expanded))
               : null}
-          {expanded && model.listCap === undefined && s.branch.behind > loaded ? <Text dimColor>{t('showingOf', { shown: loaded, total: s.branch.behind })}</Text> : null}
+          {expanded && model.listCap === undefined && total > loaded ? <Text dimColor>{t('showingOf', { shown: loaded, total })}</Text> : null}
         </Box>
       ) : model.closedToFit?.has(sectionKey) === true ? (
         <Box paddingLeft={across(kit, 2)}>{FitNote(kit, t('cutBlock'))}</Box>
@@ -125,6 +129,10 @@ export const IncomingView = (kit: Kit, model: PaneModel, actions: Actions, s: Re
     </Box>
   )
 }
+
+export const IncomingView = (kit: Kit, model: PaneModel, actions: Actions, s: RepoSnapshot) => CommitsView(kit, model, actions, s, 'in')
+// What a commit made here left in it, files and all, once it is out of Changes, until it is sent.
+export const OutgoingView = (kit: Kit, model: PaneModel, actions: Actions, s: RepoSnapshot) => CommitsView(kit, model, actions, s, 'out')
 
 // Collapsed to its title until opened; only for a repository with a commit. A row is the graph, the
 // short hash (pressed for the files), the refs and subject cut at their end, the short date.

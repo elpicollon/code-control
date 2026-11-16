@@ -4,7 +4,7 @@ import { buildResolvePrompt } from './ai/conflict-prompt'
 import { Refusal } from './errors'
 import * as ops from './git/actions'
 import { discoverRepos } from './git/discover'
-import { PAGE, readCommitFileDiff, readCommitFiles, readHistory, readIncoming } from './git/log'
+import { PAGE, readCommitFileDiff, readCommitFiles, readHistory, readIncoming, readOutgoing } from './git/log'
 import { parseSshConfig, readBranches, readRemotes, readStashes, readWebUrl, type ResolveSsh } from './git/refs'
 import type { Git } from './git/run'
 import { readOperation, readStatus } from './git/status'
@@ -51,10 +51,11 @@ const without = <V>(record: Readonly<Record<string, V>>, key: string): Record<st
 
 const blank = (repo: Repo): RepoSnapshot => ({
   repo,
-  branch: { head: null, oid: null, upstream: null, ahead: 0, behind: 0 },
+  branch: { head: null, oid: null, upstream: null, isGone: false, ahead: 0, behind: 0 },
   files: [],
   operation: null,
   incoming: [],
+  outgoing: [],
   stashes: [],
   branches: [],
   remotes: [],
@@ -100,12 +101,14 @@ export const createController = (deps: Deps) => {
   const readSnapshot = async (repo: Repo): Promise<RepoSnapshot> => {
     const { branch, files, operation } = await readStatus(git, host, repo.path)
     const remotes = await readRemotes(git, repo.path)
+    const outgoing = await readOutgoing(git, repo.path, branch, remotes.length > 0)
     return {
       repo,
-      branch,
+      branch: { ...branch, ahead: outgoing.ahead },
       files,
       operation,
       incoming: await readIncoming(git, repo.path, branch.upstream),
+      outgoing: outgoing.commits,
       stashes: await readStashes(git, repo.path),
       branches: await readBranches(git, repo.path),
       remotes,

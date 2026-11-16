@@ -16,7 +16,9 @@ const splitFields = (record: string, count: number): [string[], string] => {
 }
 
 export const parseStatus = (out: string): { branch: BranchState; files: FileChange[] } => {
-  const branch: BranchState = { head: null, oid: null, upstream: null, ahead: 0, behind: 0 }
+  const branch: BranchState = { head: null, oid: null, upstream: null, isGone: false, ahead: 0, behind: 0 }
+  // git counts ahead and behind only while the upstream's remote branch exists
+  let hasCounts = false
   const files: FileChange[] = []
   const tokens = out.split('\0')
   for (let i = 0; i < tokens.length; i += 1) {
@@ -33,6 +35,7 @@ export const parseStatus = (out: string): { branch: BranchState; files: FileChan
         if (m !== null) {
           branch.ahead = Number(m[1])
           branch.behind = Number(m[2])
+          hasCounts = true
         }
       }
       continue
@@ -57,6 +60,7 @@ export const parseStatus = (out: string): { branch: BranchState; files: FileChan
       if (y !== '.') files.push({ path, from: y === 'R' || y === 'C' ? from : null, status: LETTERS[y] ?? 'M', group: 'changes' })
     }
   }
+  branch.isGone = branch.upstream !== null && !hasCounts
   return { branch, files }
 }
 

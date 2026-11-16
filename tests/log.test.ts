@@ -1,5 +1,5 @@
 import { test, expect } from 'claude-code/testing'
-import { LOG_FORMAT, parseLog, readHistory, readIncoming } from '../hooks/git/log'
+import { LOG_FORMAT, parseLog, readHistory, readIncoming, readOutgoing } from '../hooks/git/log'
 import { scriptGit } from './helpers'
 
 const commit = (fields: string[], files = ''): string => `\x1e${fields.join('\x1f')}\n${files === '' ? '' : `\n${files}\n`}`
@@ -32,6 +32,25 @@ test('incoming needs an upstream', async () => {
   expect(lines()).toEqual([])
   expect((await readIncoming(git, '/r', 'origin/main')).map(c => c.hash)).toEqual(['h1', 'h2'])
   expect(lines()).toEqual([`log ${LOG_FORMAT} --name-status -n50 HEAD..@{u}`])
+})
+
+test('outgoing: past the upstream; with none or one gone, the commits on no remote; nothing without a remote', async () => {
+  const branch = { head: 'main', oid: 'abc', upstream: 'origin/main', isGone: false, ahead: 2, behind: 0 }
+  const tracked = scriptGit(() => ({ stdout: OUT }))
+  expect(await readOutgoing(tracked.git, '/r', branch, true)).toMatchObject({ ahead: 2, commits: [{ hash: 'h1' }, { hash: 'h2' }] })
+  expect(tracked.lines()).toEqual([`log ${LOG_FORMAT} --name-status -n50 @{u}..HEAD`])
+  const counted = (args: readonly string[]) => (args[0] === 'rev-list' ? { stdout: '2\n' } : { stdout: OUT })
+  for (const local of [{ ...branch, upstream: null, ahead: 0 }, { ...branch, isGone: true, ahead: 0 }]) {
+    const untracked = scriptGit(counted)
+    expect(await readOutgoing(untracked.git, '/r', local, true)).toMatchObject({ ahead: 2, commits: [{ hash: 'h1' }, { hash: 'h2' }] })
+    expect(untracked.lines()).toEqual(['rev-list --count HEAD --not --remotes', `log ${LOG_FORMAT} --name-status -n50 HEAD --not --remotes`])
+  }
+  const alone = scriptGit(counted)
+  expect(await readOutgoing(alone.git, '/r', { ...branch, upstream: null, ahead: 0 }, false)).toEqual({ ahead: 0, commits: [] })
+  expect(alone.lines()).toEqual([])
+  const sent = scriptGit(counted)
+  expect(await readOutgoing(sent.git, '/r', { ...branch, ahead: 0 }, true)).toEqual({ ahead: 0, commits: [] })
+  expect(sent.lines()).toEqual([])
 })
 
 test('history pages through HEAD and the upstream', async () => {

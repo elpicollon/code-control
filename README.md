@@ -118,9 +118,10 @@ While a merge, rebase or cherry-pick is in progress, a banner says so and counts
 
 A conflict left by `stash apply` has no operation behind it; keep mine, keep theirs and resolve with Claude still work.
 
-### Incoming, Graph and Stash
+### Incoming, Outgoing, Graph and Stash
 
 - **Incoming** lists the commits you'd pull, with the files each one touches.
+- **Outgoing** lists the commits the remote doesn't have yet, with their files, so what you (or Claude) committed stays in view until it's pushed. On a branch with no upstream, or one deleted on the remote, they are the commits on no remote branch, and **Publish branch** shows how many.
 - **Graph** draws your branch and its upstream, 20 commits at first and more on demand.
 - Click a commit's **hash** to open it on your remote's site; click its **subject** to see its files right in the pane.
 - **Stash** lists your stashes: apply, apply and drop, view the diff, or delete (asks twice).

@@ -6,7 +6,7 @@ import { ConflictBanner } from './conflict'
 import { GroupView } from './files'
 import { BLUE, branchIcon, C, GRAY, repoIcon } from './icons'
 import { across, canAct, down, hoverOnly, menuRest, type Actions, type Kit, type PaneModel } from './kit'
-import { HistoryView, IncomingView } from './log'
+import { HistoryView, IncomingView, OutgoingView } from './log'
 import { Act, Chevron, Icon, Pill, REPO_ROW_PX, ROW_HOVER, RowPress, SectionHead, SELECTED, SELECTED_HOVER, Tip } from './marks'
 import { StashView } from './stash'
 
@@ -96,17 +96,18 @@ export const toggleOnTake = (key: string, ui: UiState, actions: Actions): (() =>
   if (key.startsWith('section|')) return () => actions.toggle(key, ui.open[key] === true)
   if (key.startsWith('group|')) return () => actions.toggle(key, ui.open[key] !== false)
   if (key.startsWith(HISTORY)) return () => actions.toggleHistory(key.slice(HISTORY.length))
-  // a commit's line, in Incoming (`in|<repo>|<hash>`) or the Graph (`commit|<repo>|<hash>`): its files
+  // a commit's line, in Incoming (`in|<repo>|<hash>`), Outgoing (`out|…`) or the Graph (`commit|…`): its files
   const cut = key.lastIndexOf('|')
   if (key.startsWith('in|') && cut > 3) return () => actions.toggle(key, ui.open[key] === true)
+  if (key.startsWith('out|') && cut > 4) return () => actions.toggle(key, ui.open[key] === true)
   if (key.startsWith('commit|') && cut > 7) return () => actions.toggleCommit(key.slice(7, cut), key.slice(cut + 1))
   return null
 }
 
-// The pane's state with its heavy blocks closed (the Graph, Incoming, Stash, the commits opened in them,
-// and the rest of a long list), for a drawing grown past what the surface draws; Repositories and the
-// file groups stay as they are.
-const HEAVY = ['history|', 'histmore|', 'commit|', 'in|', 'inmore|', 'more|']
+// The pane's state with its heavy blocks closed (the Graph, Incoming, Outgoing, Stash, the commits opened
+// in them, and the rest of a long list), for a drawing grown past what the surface draws; Repositories
+// and the file groups stay as they are.
+const HEAVY = ['history|', 'histmore|', 'commit|', 'in|', 'inmore|', 'out|', 'outmore|', 'more|']
 export const closeHeavy = (ui: UiState): UiState => ({
   ...ui,
   open: Object.fromEntries(
@@ -230,15 +231,16 @@ const RepoList = (kit: Kit, model: PaneModel, actions: Actions, ordered: readonl
   )
 }
 
-// Pull and push as compact counts where hints explain them, worded elsewhere; Publish for a branch
-// with a commit, no upstream and a remote to publish to.
+// Pull and push as compact counts where hints explain them, worded elsewhere; Publish, with the commits
+// to send, for a branch with a commit and a remote to publish to that has no upstream, or one deleted on
+// the remote.
 const SyncButtons = (kit: Kit, model: PaneModel, actions: Actions, s: RepoSnapshot) => {
   const { Box, Button } = kit
   if (!canAct(kit)) return null
   const { t } = model
   const repo = s.repo.path
   const { ahead, behind, head, oid, upstream } = s.branch
-  const canPublish = upstream === null && oid !== null && head !== null && s.remotes.length > 0
+  const canPublish = (upstream === null || s.branch.isGone === true) && oid !== null && head !== null && s.remotes.length > 0
   if (behind === 0 && ahead === 0 && !canPublish) return null
   const compact = hoverOnly(kit)
   return (
@@ -246,10 +248,10 @@ const SyncButtons = (kit: Kit, model: PaneModel, actions: Actions, s: RepoSnapsh
       {behind > 0
         ? Tip(kit, `pull|${repo}`, counted(t, 'tipPull1', 'tipPull', behind), <Button key={`pull|${repo}`} label={compact ? `↓${behind}` : t('pullN', { n: behind })} onPress={() => void actions.pull(repo, 'ff')} />)
         : null}
-      {ahead > 0
+      {ahead > 0 && !canPublish
         ? Tip(kit, `push|${repo}`, counted(t, 'tipPush1', 'tipPush', ahead), <Button key={`push|${repo}`} label={compact ? `↑${ahead}` : t('pushN', { n: ahead })} onPress={() => void actions.push(repo)} />)
         : null}
-      {canPublish ? <Button key={`push|${repo}`} label={t('publish')} onPress={() => void actions.push(repo)} /> : null}
+      {canPublish ? <Button key={`push|${repo}`} label={ahead > 0 ? `${t('publish')} ↑${ahead}` : t('publish')} onPress={() => void actions.push(repo)} /> : null}
     </Box>
   )
 }
@@ -419,7 +421,7 @@ const Detail = (kit: Kit, model: PaneModel, actions: Actions, s: RepoSnapshot) =
       {spaced(kit, ConflictBanner(kit, model, actions, s))}
       {spaced(kit, CommitRow(kit, model, actions, s))}
       {stack(kit, [GroupView(kit, model, actions, s, 'conflicts'), GroupView(kit, model, actions, s, 'staged'), GroupView(kit, model, actions, s, 'changes')])}
-      {stack(kit, [IncomingView(kit, model, actions, s), StashView(kit, model, actions, s), HistoryView(kit, model, actions, s)])}
+      {stack(kit, [IncomingView(kit, model, actions, s), OutgoingView(kit, model, actions, s), StashView(kit, model, actions, s), HistoryView(kit, model, actions, s)])}
     </Box>
   )
 }
