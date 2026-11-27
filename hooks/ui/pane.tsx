@@ -166,6 +166,23 @@ const RepoRow = (kit: Kit, model: PaneModel, actions: Actions, s: RepoSnapshot, 
 // The key of the pane's settings menu; a `ui.select` hook acts on its pick, as a setting needs `$`.
 export const SETTINGS = 'settings|pane'
 export const ROW_SETTING = 'row'
+// The key of the pane's own close on the desktop app, which draws no close mark on a lone plugin pane;
+// a `ui.press` hook closes the pane, as closing needs `$`.
+export const CLOSE_PANE = 'close|pane'
+
+// On the desktop app, which draws neither the title nor a close mark on a lone plugin pane: the pane's
+// name at the left and its own close, ×, at the right.
+const PaneHead = (kit: Kit, model: PaneModel) => {
+  const { Box, Text, Button } = kit
+  const { t } = model
+  return (
+    <Box key="panehead" flexDirection="row" alignItems="center" marginBottom={down(kit, 1)}>
+      <Text bold>{t('title')}</Text>
+      <Box flexGrow={1} />
+      {Tip(kit, CLOSE_PANE, t('close'), <Button key={CLOSE_PANE} role="dismiss" plain label="×" onPress={() => undefined} />, 'left')}
+    </Box>
+  )
+}
 
 // The last fetch as a short time, ↻, and Settings: the pane's settings, the row above the prompt for now.
 const FetchState = (kit: Kit, model: PaneModel, actions: Actions) => {
@@ -433,6 +450,7 @@ export const PaneView = (kit: Kit, model: PaneModel, actions: Actions) => {
   const selected = selectedOf(ordered, ui)
   return (
     <Box flexDirection="column">
+      {kit.surface === 'desktop' ? PaneHead(kit, model) : null}
       {ordered.length === 0 ? (
         <Box flexDirection="row" alignItems="center" gap={across(kit, 1)}>
           <Text dimColor>{t('noRepos')}</Text>

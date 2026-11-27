@@ -4,7 +4,7 @@ import { isWindowsPlatform } from './paths'
 export type Lang = 'en' | 'pt-BR'
 
 const en = {
-  title: 'Source control',
+  title: 'Code Control',
   commandDescription: 'Open the source control pane',
   opened: 'Source control pane opened.',
   notPlaced: "The pane didn't open: {reason}",
@@ -37,6 +37,7 @@ const en = {
   generate: '✦ Generate',
   moreActions: 'More actions',
   settings: 'Settings',
+  close: 'Close',
   pullN: 'Pull ↓{n}',
   pushN: 'Push ↑{n}',
   publish: 'Publish branch',
@@ -139,7 +140,7 @@ const en = {
 export type MessageKey = keyof typeof en
 
 const pt: Record<MessageKey, string> = {
-  title: 'Controle de código',
+  title: 'Code Control',
   commandDescription: 'Abre o painel de controle de código',
   opened: 'Painel de controle de código aberto.',
   notPlaced: 'O painel não abriu: {reason}',
@@ -172,6 +173,7 @@ const pt: Record<MessageKey, string> = {
   generate: '✦ Gerar',
   moreActions: 'Mais ações',
   settings: 'Ajustes',
+  close: 'Fechar',
   pullN: 'Pull ↓{n}',
   pushN: 'Push ↑{n}',
   publish: 'Publicar branch',

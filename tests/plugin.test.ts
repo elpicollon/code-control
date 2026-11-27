@@ -775,6 +775,26 @@ test('an error on the selected repository marks its row and shows under the deta
   await ui.unmount()
 })
 
+test('on the desktop app the pane heads itself with its name and its own close, ×, which closes it; the terminal has neither', async ($, on) => {
+  world(on)
+  const closed: string[] = []
+  on('ui.close', ($, e) => {
+    closed.push(`${e.id} ${e.origin.kind}`)
+    return { value: undefined }
+  })
+  await open($)
+  const ui = await $.ui.mount({ plugin: 'code-control', surface: 'desktop', ...PANE })
+  expect(shown(await ui.find({ key: 'panehead' }))).toEqual(['Code Control', '×', 'Close'])
+  expect((await ui.find({ key: 'close|pane' }))?.props).toMatchObject({ role: 'dismiss', plain: true, label: '×' })
+  await ui.press({ key: 'close|pane' })
+  expect(closed).toEqual(['code-control plugin'])
+  await ui.unmount()
+  const terminal = await $.ui.mount({ plugin: 'code-control', surface: 'terminal', ...PANE })
+  expect(await terminal.find({ key: 'close|pane' })).toBeUndefined()
+  expect(await terminal.find({ key: 'panehead' })).toBeUndefined()
+  await terminal.unmount()
+})
+
 // the pane minimized to a widget in the desktop app's session rail
 const WIDGET = { ...PANE, props: { ...PANE.props, placement: 'widget', anchoredEdges: [] } } as const
 

@@ -9,7 +9,7 @@ import { openArgv } from './paths'
 import { detached, fetchMinutes } from './schedule'
 import { BAND_PRESS, BandView } from './ui/band'
 import { takesRichProps, toKit } from './ui/kit'
-import { closeHeavy, focusedRepo, PaneView, ROW_SETTING, SETTINGS, toggleOnTake } from './ui/pane'
+import { CLOSE_PANE, closeHeavy, focusedRepo, PaneView, ROW_SETTING, SETTINGS, toggleOnTake } from './ui/pane'
 import { WidgetView } from './ui/widget'
 
 const PANE = 'code-control'
@@ -179,15 +179,27 @@ export const register: Register = (on, options) => {
 
   // A click on a site that does not hold the keys only lands its focus ring on the element under the
   // pointer, and presses nothing. On a list row any landing by the person selects the repository; on a
-  // block's toggle that first landing opens or closes it (a Tab once the pane holds the keys does not).
+  // block's toggle that first landing opens or closes it (a Tab once the pane holds the keys does not);
+  // on the pane's close it closes the pane.
   on('ui.focus', { component: 'Pane', requestId: PANE }, async ($, e, next) => {
     const isTake = !paneHasKeys
     const answer = await next(e)
+    if (isTake && e.origin.kind === 'person' && e.element === CLOSE_PANE) {
+      await $.ui.close({ id: PANE })
+      return answer
+    }
     const actions = app?.controller.actions
     const repo = focusedRepo(e)
     if (actions === undefined) return answer
     if (repo !== null) await actions.select(repo)
     else if (isTake && e.origin.kind === 'person' && e.element !== undefined) await toggleOnTake(e.element, await read($, ui), actions)?.()
+    return answer
+  })
+
+  // The pane's own close, which the desktop app draws as its close mark.
+  on('ui.press', { component: 'Pane', requestId: PANE }, async ($, e, next) => {
+    const answer = await next(e)
+    if (e.element === CLOSE_PANE) await $.ui.close({ id: PANE })
     return answer
   })
 
