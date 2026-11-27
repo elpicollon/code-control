@@ -148,9 +148,11 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
+  // The pane closes first: reading the settings after it never holds the person's close.
   on('ui.close', async ($, e, next) => {
+    const answer = await next(e)
     if (e.id === PANE && !(await showsRow($, options))) stopTimers()
-    return next(e)
+    return answer
   })
 
   on('command.run', { command: PANE }, async $ => {
