@@ -39,7 +39,7 @@ export const isInSync = (s: RepoSnapshot): boolean => tier(s) === 2
 export const selectedOf = (ordered: readonly RepoSnapshot[], ui: UiState): RepoSnapshot | undefined =>
   ordered.find(s => s.repo.path === ui.selected) ?? ordered[0]
 
-const needsAttention = (s: RepoSnapshot, ui: UiState): boolean =>
+export const needsAttention = (s: RepoSnapshot, ui: UiState): boolean =>
   s.operation !== null || s.files.some(f => f.group === 'conflicts') || ui.errors[s.repo.path] !== undefined || ui.fetchErrors[s.repo.path] !== undefined
 
 // A block of the detail, one blank row above it.

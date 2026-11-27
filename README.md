@@ -44,6 +44,7 @@ Claude edits your files; code-control shows you, live, what that means for git. 
 
 - **Every repository, sorted by what needs you.** Conflicts and changes first, then what's behind or ahead, then the ones in sync, folded into one line. Each row says it with colored chips: `!` trouble, `●` changes, `↓` to pull, `↑` to push.
 - **A status row above the prompt.** The selected repository, its branch and its chips stay in view while you talk to Claude. One click opens the pane.
+- **A glance when minimized.** Minimize the pane in the desktop app and it shows the same at a glance, in a corner of the chat or in the session rail: the repository, its branch, its chips, and how many other repositories have something to do.
 - **Commit the way you would in an editor.** Stage, unstage and discard per file or all at once, read the diff inline, write the message yourself or let **✦** write it in your repository's own style. Amend, undo the last commit or stash from the **⋯** menu.
 - **Branches and sync.** Switch, track a remote branch, create one, or stash and switch when your changes are in the way. Pull fast-forward, and choose merge or rebase when the branches diverged. Push, or publish a branch with no upstream.
 - **Conflicts, handled.** A banner for the merge, rebase or cherry-pick in progress; keep mine, keep theirs, mark resolved, or hand the file to Claude to resolve; then continue or abort.

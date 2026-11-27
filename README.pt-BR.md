@@ -44,6 +44,7 @@ O Claude edita seus arquivos; o code-control mostra, ao vivo, o que isso signifi
 
 - **Todo repositório, ordenado pelo que precisa de você.** Conflitos e alterações primeiro, depois o que está atrás ou à frente, e os em dia recolhidos numa linha. Cada linha mostra o estado em selos coloridos: `!` problema, `●` alterações, `↓` para puxar, `↑` para enviar.
 - **Uma linha de status acima do campo de mensagem.** O repositório selecionado, a branch e os selos ficam à vista enquanto você conversa com o Claude. Um clique abre o painel.
+- **Um resumo quando minimizado.** Minimize o painel no app desktop e ele mostra o mesmo de relance, num canto da conversa ou no painel lateral da sessão: o repositório, a branch, os selos e quantos outros repositórios têm algo a fazer.
 - **Commit como num editor.** Prepare, tire da preparação e descarte por arquivo ou tudo de uma vez, leia o diff no próprio painel, escreva a mensagem ou deixe o **✦** escrever no estilo do seu repositório. Corrija ou desfaça o último commit, ou guarde no stash, pelo menu **⋯**.
 - **Branches e sincronização.** Troque de branch, acompanhe uma branch remota, crie uma nova, ou guarde e troque quando suas alterações estiverem no caminho. Puxe com fast-forward e escolha merge ou rebase quando as branches divergirem. Envie, ou publique uma branch sem upstream.
 - **Conflitos resolvidos.** Um aviso do merge, rebase ou cherry-pick em andamento; manter a minha, manter a deles, marcar resolvido ou entregar o arquivo ao Claude para resolver; depois concluir ou abortar.

@@ -775,6 +775,28 @@ test('an error on the selected repository marks its row and shows under the deta
   await ui.unmount()
 })
 
+// the pane minimized to a widget in the desktop app's session rail
+const WIDGET = { ...PANE, props: { ...PANE.props, placement: 'widget', anchoredEdges: [] } } as const
+
+test('minimized to a widget, the pane shows the repository, its branch and state and how many others wait, with nothing to press', async ($, on) => {
+  const states: Record<string, string> = { '/w/app': status({ ahead: 1, behind: 2, files: [changed('a')] }), '/w/other': status({ files: [changed('b')] }), '/w/even': status() }
+  world(on, { repos: ['app', 'other', 'even'], status: cwd => states[cwd] ?? status() })
+  await open($)
+  const ui = await $.ui.mount({ plugin: 'code-control', surface: 'desktop', ...WIDGET })
+  const drawn = await ui.drawn()
+  expect(shown(drawn)).toEqual(['[Repository]', 'app', '[Branch]', 'main', '[1 change]', '[2 to pull]', '[1 to push]', '+1 more'])
+  expect(nodes(drawn).some(n => n.type === 'Button' || n.type === 'Input' || n.type === 'Select')).toBe(false)
+  await ui.unmount()
+})
+
+test('a widget for a repository with nothing to do says it is up to date', async ($, on) => {
+  world(on, { status: status() })
+  await open($)
+  const ui = await $.ui.mount({ plugin: 'code-control', surface: 'desktop', ...WIDGET })
+  expect(shown(await ui.drawn())).toEqual(['[Repository]', 'app', '[Branch]', 'main', '[Up to date]', 'Up to date'])
+  await ui.unmount()
+})
+
 test('the pane draws on every surface with its blocks open', async ($, on) => {
   const states: Record<string, string> = { '/w/app': status({ ahead: 1, behind: 2, files: [staged('a'), changed('b'), unmerged('c')] }), '/w/other': status({ upstream: false }) }
   world(on, { repos: ['app', 'other'], status: cwd => states[cwd] ?? status(), gitDir: ['MERGE_HEAD'] })

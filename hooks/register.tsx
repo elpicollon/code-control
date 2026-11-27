@@ -10,6 +10,7 @@ import { detached, fetchMinutes } from './schedule'
 import { BAND_PRESS, BandView } from './ui/band'
 import { takesRichProps, toKit } from './ui/kit'
 import { closeHeavy, focusedRepo, PaneView, ROW_SETTING, SETTINGS, toggleOnTake } from './ui/pane'
+import { WidgetView } from './ui/widget'
 
 const PANE = 'code-control'
 // The width the pane asks for when it opens docked beside the conversation; a width the person drags it
@@ -268,6 +269,8 @@ export const register: Register = (on, options) => {
     const kit = toKit($.ui.resolve(e), e.surface, current.isRich)
     // A drawing that throws leaves the pane blank; the error shows in it instead.
     try {
+      // Minimized to a widget on the desktop app: what reads at a glance.
+      if (e.props.placement === 'widget') return WidgetView(kit, model)
       const fits = (tree: RenderElement): boolean => JSON.stringify(tree).length <= DRAW_BUDGET
       let tree = PaneView(kit, model, current.controller.actions)
       if (fits(tree)) return tree
