@@ -18,6 +18,14 @@ Todo repositório git da sua sessão, num olhar: o que mudou, o que puxar, o que
 
 O Claude edita seus arquivos; o code-control mostra, ao vivo, o que isso significa no git. Ele fica ao lado da conversa, como o Source Control do VS Code, mas acompanha **todos** os repositórios das pastas que a sessão alcança, ordena pelo que precisa de você e mantém um resumo de uma linha logo acima do campo de mensagem.
 
+<p align="center">
+  <img src="docs/images/pane.pt-BR.png" alt="O painel: os repositórios com seus selos, e a linha de commit e os arquivos do selecionado" width="32%">
+  <img src="docs/images/chips.pt-BR.png" alt="Os quatro selos: precisa de atenção, arquivos alterados, commits para puxar, commits para enviar" width="32%">
+  <img src="docs/images/safety.pt-BR.png" alt="Um merge em andamento com dois conflitos, cada um com suas ações, e o comando de instalação" width="32%">
+</p>
+
+<sub>Ilustrações desenhadas com os ícones, as cores e os textos do próprio painel, com dados de exemplo.</sub>
+
 ```
  ⌄ Repositórios (12)                                   há 5 min   ↻   ⋯
    ▣ api-server       ⑂ feature/login               ● 14   ↓ 3   ↑ 2

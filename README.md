@@ -18,6 +18,14 @@ Every git repository in your session, at a glance: what changed, what to pull, w
 
 Claude edits your files; code-control shows you, live, what that means for git. It sits beside the conversation like VS Code's Source Control view, but it watches **every** repository in the folders your session can reach, sorts them by what needs you, and keeps a one-line summary right above the prompt.
 
+<p align="center">
+  <img src="docs/images/pane.png" alt="The pane: the repositories with their chips, and the selected one's commit row and files" width="32%">
+  <img src="docs/images/chips.png" alt="The four chips: needs attention, files changed, commits to pull, commits to push" width="32%">
+  <img src="docs/images/safety.png" alt="A merge in progress with two conflicts, each with its actions, and the install command" width="32%">
+</p>
+
+<sub>Illustrations drawn with the pane's own icons, colors and labels, on sample data.</sub>
+
 ```
  ⌄ Repositories (12)                                   5 min ago   ↻   ⋯
    ▣ api-server       ⑂ feature/login               ● 14   ↓ 3   ↑ 2
